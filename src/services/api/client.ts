@@ -1,0 +1,3 @@
+import axios from 'axios';
+export const api=axios.create({baseURL:process.env.NEXT_PUBLIC_API_BASE_URL||'http://localhost:5001/api',timeout:15000,withCredentials:true,headers:{'Content-Type':'application/json'}});
+api.interceptors.response.use(r=>r, error=>{const status=error?.response?.status;const message=status===401?'Your session has expired. Please sign in again.':status===403?'You do not have permission to perform this action.':status===404?'The requested resource was not found.':status===429?'Too many requests. Please try again shortly.':status>=500?'The server is unavailable. Please try again later.':error?.code==='ECONNABORTED'?'The request timed out.':'Unable to connect to the server.';return Promise.reject(Object.assign(error,{userMessage:message}));});

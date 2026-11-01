@@ -1,0 +1,33 @@
+import {api} from './client';
+
+export type LeadStatus='NEW'|'CONTACTED'|'QUALIFIED'|'PROPOSAL'|'NEGOTIATION'|'WON'|'LOST';
+export type LeadSource='WEBSITE'|'REFERRAL'|'SOCIAL'|'CAMPAIGN'|'SUPPORT'|'MANUAL'|'OTHER';
+export type Lead={id:string;name:string;email:string;phone:string;company:string;country:string;source:LeadSource;status:LeadStatus;interestedPlan:string;estimatedValue:number;currency:'INR'|'USD';owner:string;notes:string;tags:string[];createdAt:string;updatedAt:string;convertedAt:string|null;lostReason:string|null;userId:string|null};
+export type LeadInput=Omit<Lead,'createdAt'|'updatedAt'|'convertedAt'>;
+export type Enquiry={id:string;leadId:string;subject:string;message:string;channel:'EMAIL'|'CHAT'|'PHONE'|'FORM'|'SOCIAL'|'OTHER';priority:'LOW'|'MEDIUM'|'HIGH';status:'OPEN'|'IN_PROGRESS'|'RESOLVED';receivedAt:string;response:string};
+export type EnquiryInput=Omit<Enquiry,'receivedAt'>;
+export type FollowUp={id:string;leadId:string;title:string;dueAt:string;method:'CALL'|'EMAIL'|'WHATSAPP'|'MEETING'|'OTHER';status:'SCHEDULED'|'COMPLETED'|'CANCELLED';assignedTo:string;outcome:string;createdAt:string;completedAt:string|null};
+export type FollowUpInput=Omit<FollowUp,'createdAt'|'completedAt'>;
+export type SalesConfig={leads:Lead[];enquiries:Enquiry[];followUps:FollowUp[]};
+const demo=process.env.NEXT_PUBLIC_USE_MOCK_API==='true';
+const now=()=>new Date().toISOString();
+const day=(n:number)=>new Date(Date.now()+n*86400000).toISOString();
+const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v)) as T;
+let seq=50;
+let state:SalesConfig={
+ leads:[
+ {id:'demo-lead-1',name:'Aarav Shah (Demo)',email:'aarav.sales.demo@example.com',phone:'+91 90000 00001',company:'Example Trading Academy',country:'India',source:'WEBSITE',status:'NEW',interestedPlan:'Trader Pro',estimatedValue:799,currency:'INR',owner:'Sales Team',notes:'Asked about AI market analysis and trial.',tags:['forex','trial'],createdAt:day(-1),updatedAt:now(),convertedAt:null,lostReason:null,userId:null},
+ {id:'demo-lead-2',name:'Priya Patel (Demo)',email:'priya.sales.demo@example.com',phone:'+91 90000 00002',company:'',country:'India',source:'REFERRAL',status:'QUALIFIED',interestedPlan:'Elite',estimatedValue:1499,currency:'INR',owner:'Sales Team',notes:'Interested in elite tools and market news.',tags:['elite'],createdAt:day(-4),updatedAt:now(),convertedAt:null,lostReason:null,userId:null},
+ {id:'demo-lead-3',name:'Kabir Mehta (Demo)',email:'kabir.sales.demo@example.com',phone:'+91 90000 00003',company:'Trading Community',country:'India',source:'CAMPAIGN',status:'WON',interestedPlan:'Starter',estimatedValue:299,currency:'INR',owner:'Sales Team',notes:'Example conversion only; no real purchase.',tags:['converted'],createdAt:day(-14),updatedAt:now(),convertedAt:day(-7),lostReason:null,userId:'demo-user-3'},
+ {id:'demo-lead-4',name:'Sara Khan (Demo)',email:'sara.sales.demo@example.com',phone:'+91 90000 00004',company:'',country:'India',source:'SOCIAL',status:'LOST',interestedPlan:'Ultimate',estimatedValue:2499,currency:'INR',owner:'Sales Team',notes:'Requested information about Ultimate.',tags:['social'],createdAt:day(-10),updatedAt:now(),convertedAt:null,lostReason:'Not interested at present.',userId:null}
+ ],
+ enquiries:[{id:'demo-enquiry-1',leadId:'demo-lead-1',subject:'AI usage and plan limits',message:'What are the daily AI requests available in Trader Pro?',channel:'FORM',priority:'MEDIUM',status:'OPEN',receivedAt:day(-1),response:''},{id:'demo-enquiry-2',leadId:'demo-lead-2',subject:'Custom Elite package',message:'Can we add extra AI credits to the Elite plan?',channel:'EMAIL',priority:'HIGH',status:'IN_PROGRESS',receivedAt:day(-2),response:'Preparing package options.'}],
+ followUps:[{id:'demo-followup-1',leadId:'demo-lead-1',title:'Call about Trader Pro demo',dueAt:day(1),method:'CALL',status:'SCHEDULED',assignedTo:'Sales Team',outcome:'',createdAt:now(),completedAt:null},{id:'demo-followup-2',leadId:'demo-lead-2',title:'Send Elite plan proposal',dueAt:day(2),method:'EMAIL',status:'SCHEDULED',assignedTo:'Sales Team',outcome:'',createdAt:now(),completedAt:null},{id:'demo-followup-3',leadId:'demo-lead-3',title:'Welcome onboarding',dueAt:day(-3),method:'EMAIL',status:'COMPLETED',assignedTo:'Sales Team',outcome:'Example welcome completed.',createdAt:day(-8),completedAt:day(-3)}]
+};
+export const salesLeadsService={
+ async getConfig():Promise<SalesConfig>{if(demo)return clone(state);const {data}=await api.get<SalesConfig>('/admin/sales/config');return data;},
+ async saveLead(input:LeadInput):Promise<Lead>{if(demo){const old=state.leads.find(v=>v.id===input.id);const lead:Lead={...input,id:old?.id||`demo-lead-${seq++}`,createdAt:old?.createdAt||now(),updatedAt:now(),convertedAt:old?.convertedAt||null};state.leads=old?state.leads.map(v=>v.id===lead.id?lead:v):[lead,...state.leads];return clone(lead);}const {data}=input.id?await api.patch<Lead>(`/admin/sales/leads/${encodeURIComponent(input.id)}`,input):await api.post<Lead>('/admin/sales/leads',input);return data;},
+ async saveEnquiry(input:EnquiryInput):Promise<Enquiry>{if(demo){const old=state.enquiries.find(v=>v.id===input.id);const entry:Enquiry={...input,id:old?.id||`demo-enquiry-${seq++}`,receivedAt:old?.receivedAt||now()};state.enquiries=old?state.enquiries.map(v=>v.id===entry.id?entry:v):[entry,...state.enquiries];return clone(entry);}const {data}=input.id?await api.patch<Enquiry>(`/admin/sales/enquiries/${encodeURIComponent(input.id)}`,input):await api.post<Enquiry>('/admin/sales/enquiries',input);return data;},
+ async saveFollowUp(input:FollowUpInput):Promise<FollowUp>{if(demo){const old=state.followUps.find(v=>v.id===input.id);const entry:FollowUp={...input,id:old?.id||`demo-followup-${seq++}`,createdAt:old?.createdAt||now(),completedAt:input.status==='COMPLETED'?old?.completedAt||now():null};state.followUps=old?state.followUps.map(v=>v.id===entry.id?entry:v):[entry,...state.followUps];return clone(entry);}const {data}=input.id?await api.patch<FollowUp>(`/admin/sales/follow-ups/${encodeURIComponent(input.id)}`,input):await api.post<FollowUp>('/admin/sales/follow-ups',input);return data;},
+ async setLeadOutcome(id:string,action:'WON'|'LOST'|'REOPEN',reason:string):Promise<Lead>{if(demo){const lead=state.leads.find(v=>v.id===id);if(!lead)throw new Error('Lead not found');lead.status=action==='REOPEN'?'CONTACTED':action;lead.convertedAt=action==='WON'?now():null;lead.lostReason=action==='LOST'?reason:null;lead.updatedAt=now();return clone(lead);}const {data}=await api.post<Lead>(`/admin/sales/leads/${encodeURIComponent(id)}/outcome`,{action,reason});return data;}
+};

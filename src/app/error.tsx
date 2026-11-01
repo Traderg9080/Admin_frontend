@@ -1,0 +1,2 @@
+'use client';
+export default function Error({reset}:{error:Error & {digest?:string};reset:()=>void}){return <main className="min-h-screen grid place-items-center p-6"><div className="bg-white border rounded-2xl p-8 max-w-md"><h2 className="font-semibold text-lg">Something went wrong</h2><p className="text-sm text-gray-500 my-3">The page could not be loaded. Please try again.</p><button className="btn primary" onClick={()=>reset()}>Try again</button></div></main>}

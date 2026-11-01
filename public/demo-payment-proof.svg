@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="540" viewBox="0 0 840 540" role="img" aria-label="Illustrative demo payment receipt, not real proof">
+  <rect width="840" height="540" fill="#f4f5f7"/>
+  <rect x="140" y="35" width="560" height="470" rx="24" fill="white" stroke="#d9dce2" stroke-width="2"/>
+  <rect x="140" y="35" width="560" height="90" rx="24" fill="#30343a"/>
+  <rect x="140" y="98" width="560" height="27" fill="#30343a"/>
+  <text x="420" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="white">ILLUSTRATIVE RECEIPT</text>
+  <text x="185" y="170" font-family="Arial,sans-serif" font-size="18" fill="#69707c">Reference</text>
+  <text x="185" y="205" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#30343a">DEMO-TXID-ONLY</text>
+  <line x1="185" y1="230" x2="655" y2="230" stroke="#e5e7eb" stroke-width="2"/>
+  <text x="185" y="278" font-family="Arial,sans-serif" font-size="18" fill="#69707c">Payment status</text>
+  <text x="185" y="314" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#777f8b">NOT VERIFIED</text>
+  <line x1="185" y1="337" x2="655" y2="337" stroke="#e5e7eb" stroke-width="2"/>
+  <text x="420" y="407" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="800" fill="#d55858">DEMO — NOT REAL PROOF</text>
+  <text x="420" y="446" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#69707c">Preview layout only. Check provider settlement for real payments.</text>
+</svg>

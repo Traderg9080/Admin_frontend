@@ -1,0 +1,104 @@
+.page {position:relative;isolation:isolate;min-height:100dvh;display:grid;place-items:center;overflow:hidden;padding:34px 20px;color:#f5f4ef;background:radial-gradient(circle at 17% 12%,#263745 0,transparent 36%),radial-gradient(circle at 85% 75%,#383324 0,transparent 38%),#0c141c;font-family:Arial,Helvetica,sans-serif}
+.page:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,rgba(255,255,255,.012),transparent 36%,rgba(238,190,102,.055));pointer-events:none}
+.scene {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.grid {position:absolute;inset:0;background-image:linear-gradient(rgba(221,191,133,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(221,191,133,.07) 1px,transparent 1px);background-size:73px 73px;mask-image:linear-gradient(to right,black,transparent 88%);opacity:.5}
+.orbOne,.orbTwo,.orbThree {position:absolute;filter:blur(4px);border-radius:50%}
+.orbOne {width:600px;height:600px;top:-350px;left:-130px;background:radial-gradient(circle,rgba(202,164,89,.2),transparent 68%)}
+.orbTwo {width:650px;height:650px;bottom:-420px;right:-170px;background:radial-gradient(circle,rgba(230,182,83,.15),transparent 70%)}
+.orbThree {width:400px;height:400px;top:30%;right:12%;background:radial-gradient(circle,rgba(111,167,160,.09),transparent 70%)}
+.coinLeft,.coinRight,.iconForex {position:absolute;display:grid;place-items:center;border:1px solid rgba(238,202,137,.28);background:rgba(233,195,122,.08);color:#efd294;box-shadow:inset 0 1px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
+.coinLeft {top:15%;left:9%;width:85px;height:85px;border-radius:25px;transform:rotate(-13deg)}
+.coinRight {bottom:12%;right:7%;width:73px;height:73px;border-radius:24px;transform:rotate(12deg)}
+.iconForex {top:13%;right:12%;width:70px;height:70px;border-radius:50%}
+.chartPlate {position:absolute;bottom:7%;left:4%;width:min(42vw,485px);height:210px;padding:18px;border:1px solid rgba(234,210,157,.16);border-radius:24px;background:rgba(230,221,196,.035);transform:rotate(-5deg);backdrop-filter:blur(10px)}
+.chartCaption {display:flex;align-items:center;gap:9px;font-size:10px;font-weight:700;letter-spacing:2px;color:#e6cca0}
+.chartCaption span {margin-left:auto;font-size:9px;opacity:.55;letter-spacing:1px}
+.chart {width:100%;height:140px;margin-top:10px;opacity:.65}
+.floatingAsset,.floatingForex {position:absolute;display:flex;gap:8px;align-items:center;color:#e9c67a;font-size:12px;font-weight:700;letter-spacing:1px;border:1px solid rgba(238,202,137,.19);border-radius:13px;padding:12px 16px;background:rgba(22,30,36,.46);backdrop-filter:blur(12px)}
+.floatingAsset {top:35%;left:5%}.floatingAsset span{font-size:9px;opacity:.56}.floatingForex{right:5%;bottom:31%}
+.layout {position:relative;width:min(100%,1000px);display:grid;grid-template-columns:.86fr 1.14fr;align-items:center;gap:70px}
+.intro {padding:15px 0 15px 10px}
+.wordmark {display:inline-flex;gap:10px;align-items:center;color:#e8d19b;font-size:12px;font-weight:700;letter-spacing:3px}
+.mark {display:grid;place-items:center;width:39px;height:39px;border:1px solid rgba(237,207,144,.38);border-radius:13px;background:rgba(224,190,120,.08)}
+.eyebrow {color:#d9bb80;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:54px 0 18px}
+.title {font-size:clamp(36px,4.2vw,57px);line-height:1.12;font-weight:700;letter-spacing:-2px;margin:0;color:#fff}
+.titleAccent {color:#efd399}
+.description {max-width:330px;color:#aab6ba;font-size:15px;line-height:1.85;margin-top:20px}
+.features {display:flex;gap:12px;align-items:center;margin-top:32px;flex-wrap:wrap}
+.feature {display:flex;gap:7px;align-items:center;border:1px solid rgba(244,220,172,.14);border-radius:40px;padding:9px 12px;color:#d3d6d0;background:rgba(255,255,255,.035);font-size:11px}
+.card {position:relative;padding:39px 41px 30px;border:1px solid rgba(255,231,184,.35);border-radius:30px;background:linear-gradient(142deg,rgba(255,255,255,.17),rgba(255,249,235,.07) 43%,rgba(246,208,134,.09));box-shadow:0 32px 100px rgba(0,0,0,.39),inset 0 1px rgba(255,255,255,.31),0 0 60px rgba(202,161,91,.08);backdrop-filter:blur(34px) saturate(165%);-webkit-backdrop-filter:blur(34px) saturate(165%)}
+.card:before {content:"";position:absolute;pointer-events:none;inset:0;border-radius:30px;background:linear-gradient(135deg,rgba(255,255,255,.11),transparent 45%);opacity:.5}
+.cardContents {position:relative}
+.cardBrand {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+.cardBrandName {font-size:24px;letter-spacing:-1.2px;font-weight:800;color:#fff}
+.cardBrandName span {color:#dabe84;font-weight:500}
+.secureTag {display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:30px;border:1px solid rgba(244,222,172,.2);color:#ead7aa;background:rgba(218,184,119,.1);font-size:10px}
+.cardTitle {font-size:28px;font-weight:700;letter-spacing:-.7px;margin:0 0 6px;color:#fff}
+.cardNote {font-size:13px;line-height:1.6;color:#aebac1;margin-bottom:27px}
+.form {display:grid;gap:18px}
+.label {display:grid;gap:9px;font-size:12px;font-weight:600;color:#e4e8e8}
+.inputWrap {position:relative}
+.input {display:block;width:100%;height:51px;min-width:0;padding:0 15px;border:1px solid rgba(246,229,189,.19);border-radius:13px;outline:none;background:rgba(11,18,25,.46);color:#fff;font-size:14px;transition:border-color .16s,box-shadow .16s}
+.input::placeholder {color:#7e9198}
+.input:focus {border-color:#e7c17f;box-shadow:0 0 0 3px rgba(232,188,112,.13)}
+.withIcon {padding-right:48px}
+.eye {position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:35px;height:35px;border-radius:10px;border:0;background:transparent;color:#bbcad0}
+.eye:hover {color:#edcf98;background:rgba(255,255,255,.06)}
+.error {color:#ffb1a9;font-size:11px;font-weight:400}
+.forgot {display:flex;justify-content:flex-end;margin-top:-3px}
+.forgot a {font-size:12px;font-weight:600;color:#e6c68d;text-decoration:none}
+.forgot a:hover {text-decoration:underline}
+.submit {display:flex;justify-content:center;align-items:center;gap:10px;width:100%;height:52px;margin-top:2px;border:1px solid #ead09a;border-radius:13px;background:linear-gradient(120deg,#f3dca9,#cda967);color:#222019;font-weight:800;font-size:14px;box-shadow:0 12px 34px rgba(218,170,82,.18);transition:transform .2s,filter .2s}
+.submit:hover {transform:translateY(-1px);filter:brightness(1.08)}
+.submit:disabled {opacity:.6;cursor:wait}
+.foot {display:flex;align-items:start;gap:10px;margin-top:25px;border-top:1px solid rgba(236,214,169,.17);padding-top:21px;color:#aeb9ba;font-size:11px;line-height:1.6}
+.demo {margin-top:13px;border-radius:12px;padding:12px;font-size:11px;line-height:1.6;color:#f4deb1;background:rgba(209,167,92,.13);border:1px solid rgba(227,189,114,.22)}
+@media (max-width:900px) {.layout{grid-template-columns:1fr;max-width:520px;gap:26px}.intro{text-align:center;padding:0}.intro .wordmark{justify-content:center}.eyebrow{margin:20px 0 12px}.title{font-size:33px}.description{margin:12px auto 0}.features{justify-content:center;margin-top:16px}.chartPlate{opacity:.35}.floatingAsset,.floatingForex{display:none}}
+@media (max-width:570px) {.page{padding:18px 14px 25px;overflow:auto;place-items:start center}.layout{gap:22px}.intro .eyebrow{margin-top:15px;font-size:10px}.title{font-size:29px;letter-spacing:-1px}.description{font-size:12px;line-height:1.55}.features{display:none}.card{padding:26px 22px 23px;border-radius:24px}.cardTitle{font-size:25px}.cardBrand{margin-bottom:22px}.chartPlate{display:none}.coinLeft,.coinRight,.iconForex{opacity:.35;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce) {.submit,.input{transition:none}}
+
+/* Trader World AI login — light, gold-glass overrides. Append after existing login.module.css rules. */
+.page {height:100dvh;min-height:0;overflow:hidden;padding:clamp(12px,2vh,24px) clamp(14px,3vw,48px);color:#202b38;background:radial-gradient(circle at 14% 18%,#fff5df 0,transparent 34%),radial-gradient(circle at 85% 68%,#e5edf7 0,transparent 36%),linear-gradient(130deg,#fdfbf8,#edf3fa 60%,#fdf6e8)}
+.page:before {background:linear-gradient(125deg,rgba(255,255,255,.64),transparent 54%,rgba(232,190,113,.14))}
+.grid {background-image:linear-gradient(rgba(176,147,95,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(176,147,95,.09) 1px,transparent 1px);opacity:.65}
+.orbOne {background:radial-gradient(circle,rgba(229,186,110,.22),transparent 67%)}
+.orbTwo {background:radial-gradient(circle,rgba(177,206,240,.31),transparent 68%)}
+.orbThree {background:radial-gradient(circle,rgba(219,184,120,.18),transparent 70%)}
+.coinLeft,.coinRight,.iconForex {color:#a77a2e;border-color:rgba(192,154,80,.28);background:rgba(255,255,255,.6);box-shadow:0 12px 32px rgba(98,113,135,.1),inset 0 1px rgba(255,255,255,.85)}
+.chartPlate {border-color:rgba(190,156,90,.32);background:rgba(255,255,255,.63);box-shadow:0 18px 48px rgba(82,106,133,.1)}
+.chartCaption,.floatingAsset,.floatingForex {color:#986c2a}
+.floatingAsset,.floatingForex {background:rgba(255,255,255,.7);border-color:rgba(196,158,89,.3);box-shadow:0 8px 26px rgba(90,106,121,.09)}
+.layout {width:min(100%,1170px);grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:clamp(22px,5vw,76px);max-height:100%;min-height:0}
+.intro {padding:0 0 0 8px}
+.wordmark,.eyebrow {color:#9d772f}
+.mark {background:rgba(255,255,255,.74);border-color:rgba(184,145,67,.34)}
+.eyebrow {margin:clamp(18px,4vh,38px) 0 12px}
+.title {font-size:clamp(35px,4vw,58px);color:#1e2938}
+.titleAccent {color:#b58a42}
+.description {color:#5d6977;line-height:1.6;margin-top:16px}
+.features {margin-top:22px}
+.feature {color:#6b6b60;border-color:rgba(193,154,86,.28);background:rgba(255,255,255,.61)}
+.card {padding:clamp(22px,3.1vh,34px) clamp(24px,2.7vw,40px);border:1px solid rgba(255,255,255,.94);border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.87),rgba(255,255,255,.71) 52%,rgba(250,240,218,.67));box-shadow:0 25px 75px rgba(66,84,106,.16),inset 0 1px rgba(255,255,255,.95),0 0 0 1px rgba(207,182,135,.14);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+.card:before {background:linear-gradient(145deg,rgba(255,255,255,.58),transparent 55%)}
+.cardBrand {margin-bottom:clamp(14px,2.4vh,22px)}
+.cardBrandName,.cardTitle {color:#202b38}
+.cardBrandName span {color:#b58a42}
+.secureTag {color:#866323;background:rgba(241,220,176,.35);border-color:rgba(183,143,70,.26)}
+.cardTitle {font-size:clamp(24px,2.2vw,30px)}
+.cardNote {color:#647180;margin-bottom:clamp(13px,2.5vh,22px)}
+.form {gap:clamp(10px,1.65vh,15px)}
+.label {gap:7px;color:#354251}
+.input {height:clamp(44px,5.7vh,50px);color:#243142;background:rgba(255,255,255,.82);border-color:rgba(147,160,174,.35)}
+.input::placeholder {color:#8793a0}
+.input:focus {border-color:#c39a4e;box-shadow:0 0 0 3px rgba(208,169,98,.19)}
+.eye {color:#788694}
+.eye:hover {color:#9d762d;background:rgba(226,196,139,.18)}
+.error {color:#b42335}
+.forgot a {color:#956d28}
+.submit {height:clamp(46px,5.8vh,52px);background:linear-gradient(105deg,#f5dfab,#dbb36c);border-color:#d5ac63;box-shadow:0 10px 25px rgba(193,149,71,.17)}
+.foot {color:#647180;margin-top:clamp(14px,2.6vh,22px);padding-top:clamp(11px,2vh,16px);border-color:rgba(151,163,175,.25)}
+.demo {color:#7d5d24;background:rgba(246,231,198,.65);border-color:rgba(194,159,91,.25)}
+@media (max-height:760px) and (min-width:901px) {.page{padding-block:10px}.card{padding-block:18px}.cardBrand{margin-bottom:10px}.cardNote{margin-bottom:10px}.form{gap:9px}.foot{margin-top:12px;padding-top:9px}.features{margin-top:14px}.eyebrow{margin-top:20px}.description{margin-top:10px}}
+@media (max-width:900px) {.page{height:auto;min-height:100dvh;overflow:auto;place-items:center}.layout{grid-template-columns:1fr;max-width:560px;max-height:none;gap:20px;padding-block:12px}.intro{text-align:center;padding:0}.wordmark{justify-content:center}.eyebrow{margin:12px 0 8px}.title{font-size:34px}.description{max-width:460px;margin:10px auto 0}.features{justify-content:center;margin-top:12px}.chartPlate{opacity:.25}.floatingAsset,.floatingForex{display:none}.card{padding:25px 28px}}
+@media (max-width:570px) {.page{padding:16px 14px 28px}.layout{gap:16px}.intro .eyebrow{margin-top:10px}.title{font-size:29px}.description{font-size:12px}.features{display:none}.card{padding:22px 20px;border-radius:24px}.cardBrand{margin-bottom:18px}.cardTitle{font-size:25px}.chartPlate{display:none}.coinLeft,.coinRight,.iconForex{opacity:.45;transform:scale(.8)}}
+
