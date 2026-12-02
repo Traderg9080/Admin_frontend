@@ -1,4 +1,4 @@
-import { api } from "./client";
+﻿import { api } from "./client";
 
 export type LoginPayload = {
   email: string;
@@ -20,6 +20,7 @@ type ApiError = {
 
 const mock = process.env.NEXT_PUBLIC_USE_MOCK_API === "true";
 const storageKey = "twai_admin_preview";
+const tokenKey = "twai_admin_access_token";
 
 export const authService = {
   async login(body: LoginPayload): Promise<void> {
@@ -28,7 +29,16 @@ export const authService = {
       return;
     }
 
-    await api.post("/auth/login", body);
+    const response = await api.post("/auth/login", body);
+    const accessToken = response.data?.data?.accessToken;
+
+    if (typeof accessToken !== "string" || !accessToken) {
+      console.error("[TWAI admin auth] Login response did not contain data.accessToken");
+      throw new Error("Login succeeded but the server did not return an access token.");
+    }
+
+    sessionStorage.setItem(tokenKey, accessToken);
+    console.info("[TWAI admin auth] Login token saved for this browser tab");
   },
 
   async register(body: RegisterPayload): Promise<void> {
@@ -53,7 +63,12 @@ export const authService = {
       return;
     }
 
-    await api.post("/auth/logout");
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      sessionStorage.removeItem(tokenKey);
+      console.info("[TWAI admin auth] Local admin token cleared");
+    }
   },
 
   async forgotPassword(email: string): Promise<void> {
