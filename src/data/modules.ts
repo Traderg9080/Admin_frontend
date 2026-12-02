@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, IdCard, Building2, Trophy, Bot, CandlestickChart, Brain, Coins, CreditCard, Wallet, Gift, Target, Newspaper, Calculator, Bell, ChartNoAxesCombined, ShieldCheck, Settings, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, Users, IdCard, Building2, Trophy, Bot, CandlestickChart, Brain, Coins, CreditCard, Wallet, Gift, Target, Newspaper, Calculator, Bell, ChartNoAxesCombined, ShieldCheck, Settings, ClipboardList, type LucideIcon } from 'lucide-react';
 export type ModuleItem={slug:string;name:string;description:string;icon:LucideIcon;group:string;records:string[]};
 export const modules:ModuleItem[]=[
 {slug:'users',name:'User Management',description:'Accounts, profiles, subscriptions, activation and suspension.',icon:Users,group:'Platform',records:['Name','Email','Plan','Joined','Status']},
@@ -13,6 +13,7 @@ export const modules:ModuleItem[]=[
 {slug:'crypto-payments',name:'Crypto Payments',description:'Wallets, transactions, TXID verification and payment approvals.',icon:Wallet,group:'Finance',records:['Transaction','User','Asset','Amount','Status']},
 {slug:'referrals',name:'Referral & Rewards',description:'Referral commissions, reward credits, daily claims and promotions.',icon:Gift,group:'Growth',records:['Campaign','Referrer','Conversions','Reward','Status']},
 {slug:'leads',name:'Sales & Leads',description:'Customer leads, enquiries, follow-ups and conversions.',icon:Target,group:'Growth',records:['Lead','Email','Source','Assigned to','Stage']},
+{slug:'polling',name:'Polling & Feedback',description:'Create polls, review response analytics, and inspect voter profiles.',icon:ClipboardList,group:'Growth',records:['Poll','Category','Responses','Created','Status']},
 {slug:'news',name:'News & Market Briefs',description:'Trading news, categories, sources and AI-generated market reports.',icon:Newspaper,group:'Content',records:['Headline','Category','Source','Published','Status']},
 {slug:'risk-calculators',name:'Risk & Calculators',description:'Trading formulas, lot sizes, instrument specifications and risk rules.',icon:Calculator,group:'Trading',records:['Calculator','Instrument','Formula','Updated','Status']},
 {slug:'notifications',name:'Notifications & Support',description:'Notifications, complaints, support tickets and feedback.',icon:Bell,group:'Platform',records:['Ticket','Customer','Category','Created','Status']},

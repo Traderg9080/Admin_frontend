@@ -30,7 +30,7 @@ function UserPassportCard({submission,fields}:{submission:PassportSubmission;fie
  const answers=Object.entries(submission.answers);
  return <div className="rounded-3xl overflow-hidden border bg-white shadow-sm">
   <div className="bg-[#20262f] text-white p-6">
-   <div className="flex justify-between gap-3 items-start"><div className="text-xs tracking-[0.22em] uppercase text-gray-300">Trader World AI</div><span className="rounded-full bg-white/15 px-3 py-1 text-[10px]">TRADER PASSPORT</span></div>
+   <div className="flex justify-between gap-3 items-start"><div className="text-xs tracking-[0.22em] uppercase text-gray-300">Trader Bridge</div><span className="rounded-full bg-white/15 px-3 py-1 text-[10px]">TRADER PASSPORT</span></div>
    <div className="flex gap-4 items-center mt-6"><div className="h-16 w-16 rounded-2xl bg-white/15 grid place-items-center text-xl font-bold">{initials}</div><div className="min-w-0"><h3 className="text-xl font-semibold break-words">{submission.userName}</h3><p className="text-xs text-gray-300 mt-1 break-all">{submission.email}</p><p className="text-[11px] text-gray-400 mt-2">{submission.userId}</p></div></div>
    <div className="flex flex-wrap gap-2 mt-6">{['experience','style','risk'].map(key=>submission.answers[key]?<span key={key} className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px]">{displayValue(submission.answers[key])}</span>:null)}</div>
   </div>

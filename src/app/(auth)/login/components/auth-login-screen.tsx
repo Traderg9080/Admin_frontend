@@ -3,21 +3,19 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
-import {z} from 'zod';
 import {toast} from 'sonner';
 import {ArrowRight,Eye,EyeOff,LockKeyhole,ShieldCheck,TrendingUp,Bitcoin,ChartNoAxesCombined} from 'lucide-react';
 import {useState} from 'react';
 import {authService} from '@/services/api/auth.service';
+import {loginSchema, type LoginFormValues} from '@/lib/validation/auth.schema';
 import {MarketBackdrop} from './market-backdrop';
 import styles from './login.module.css';
 
-const schema=z.object({email:z.email('Enter a valid email address'),password:z.string().min(8,'Password must contain at least 8 characters')});
-type Fields=z.infer<typeof schema>;
 
 export default function Login(){
  const router=useRouter();
  const [visible,setVisible]=useState(false);
- const {register,handleSubmit,formState:{errors,isSubmitting}}=useForm<Fields>({resolver:zodResolver(schema)});
+ const {register,handleSubmit,formState:{errors,isSubmitting}}=useForm<LoginFormValues>({resolver:zodResolver(loginSchema)});
  const submit=handleSubmit(async values=>{
   try{await authService.login(values);toast.success('Welcome back');router.replace('/dashboard');router.refresh();}
   catch(e){toast.error(authService.errorMessage(e));}
@@ -25,8 +23,8 @@ export default function Login(){
  return <main className={styles.page}>
   <MarketBackdrop/>
   <div className={styles.layout}>
-   <section className={styles.intro} aria-label="Trader World AI platform introduction">
-    <div className={styles.wordmark}><span className={styles.mark}><TrendingUp size={21}/></span>TRADER WORLD AI</div>
+   <section className={styles.intro} aria-label="Trader Bridge platform introduction">
+    <div className={styles.wordmark}><img src="/trader-bridge-logo.png" alt="Trader Bridge" style={{width:240,maxWidth:"100%",height:"auto",background:"#fff",borderRadius:8,padding:5}} /></div>
     <p className={styles.eyebrow}>Professional trading intelligence</p>
     <h1 className={styles.title}>Your trading<br/><span className={styles.titleAccent}>command center.</span></h1>
     <p className={styles.description}>Manage market intelligence, AI services, trading accounts and platform operations from one secure workspace.</p>
@@ -36,7 +34,7 @@ export default function Login(){
     <div className={styles.cardContents}>
      <div className={styles.cardBrand}><div className={styles.cardBrandName}>TW<span>AI</span></div><span className={styles.secureTag}><ShieldCheck size={13}/> SECURE ADMIN</span></div>
      <h2 className={styles.cardTitle}>Welcome back</h2>
-     <p className={styles.cardNote}>Sign in to your Trader World AI administration dashboard.</p>
+     <p className={styles.cardNote}>Sign in to your Trader Bridge administration dashboard.</p>
      <form className={styles.form} noValidate onSubmit={submit}>
       <label className={styles.label}>Email address
        <input className={styles.input} type="email" autoComplete="username" autoCapitalize="none" placeholder="admin@example.com" {...register('email')} aria-invalid={Boolean(errors.email)}/>

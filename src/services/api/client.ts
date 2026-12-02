@@ -1,3 +1,52 @@
-import axios from 'axios';
-export const api=axios.create({baseURL:process.env.NEXT_PUBLIC_API_BASE_URL||'http://localhost:5001/api',timeout:15000,withCredentials:true,headers:{'Content-Type':'application/json'}});
-api.interceptors.response.use(r=>r, error=>{const status=error?.response?.status;const message=status===401?'Your session has expired. Please sign in again.':status===403?'You do not have permission to perform this action.':status===404?'The requested resource was not found.':status===429?'Too many requests. Please try again shortly.':status>=500?'The server is unavailable. Please try again later.':error?.code==='ECONNABORTED'?'The request timed out.':'Unable to connect to the server.';return Promise.reject(Object.assign(error,{userMessage:message}));});
+import axios, { AxiosError } from "axios";
+
+const configuredBaseUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:9291/api";
+
+export const api = axios.create({
+  baseURL: configuredBaseUrl.replace(/\/+$/, ""),
+  timeout: 30_000,
+  withCredentials: true,
+  headers: {
+    Accept: "application/json",
+    "Content-Type": "application/json"
+  }
+});
+
+api.interceptors.request.use((config) => {
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) config.headers.delete("Content-Type");
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<{ message?: string }>) => {
+    const status = error.response?.status;
+    const serverMessage = error.response?.data?.message;
+
+    const userMessage =
+      serverMessage ||
+      (status === 401
+        ? "Your session has expired. Please sign in again."
+        : status === 403
+          ? "You do not have permission to perform this action."
+          : status === 404
+            ? "The requested resource was not found."
+            : status === 429
+              ? "Too many requests. Please try again shortly."
+              : status && status >= 500
+                ? "The server is unavailable. Please try again later."
+                : error.code === "ECONNABORTED"
+                  ? "The request timed out."
+                  : !error.response
+                    ? "Unable to connect to the API. Check that the backend is running."
+                    : "The request failed. Please try again.");
+
+    return Promise.reject(
+      Object.assign(error, {
+        userMessage,
+        statusCode: status
+      })
+    );
+  }
+);

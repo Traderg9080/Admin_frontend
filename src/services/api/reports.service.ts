@@ -8,7 +8,7 @@ export type CreditPoint={date:string;allocated:number;consumed:number;refunded:n
 export type PlanBreakdown={planId:string;planName:string;activeSubscriptions:number;newSubscriptions:number;revenue:number;churned:number};
 export type ProviderBreakdown={providerId:string;providerName:string;requests:number;tokens:number;costUsd:number};
 export type ReportKpis={grossRevenue:number;netRevenue:number;refunds:number;newUsers:number;totalUsers:number;activeUsers:number;paidSubscriptions:number;aiRequests:number;aiCostUsd:number;creditsConsumed:number;creditsAllocated:number};
-export type ReportsData={currency:'INR'|'USD';timezone:string;from:string;to:string;generatedAt:string;kpis:ReportKpis;revenue:RevenuePoint[];users:UserPoint[];ai:AiPoint[];credits:CreditPoint[];plans:PlanBreakdown[];providers:ProviderBreakdown[]};
+export type ReportsData={currency:string;timezone:string;from:string;to:string;generatedAt:string;kpis:ReportKpis;revenue:RevenuePoint[];users:UserPoint[];ai:AiPoint[];credits:CreditPoint[];plans:PlanBreakdown[];providers:ProviderBreakdown[]};
 
 const demo=process.env.NEXT_PUBLIC_USE_MOCK_API==='true';
 const seedMonths=Array.from({length:12},(_,i)=>{const d=new Date();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-(11-i));return d.toISOString().slice(0,10)});

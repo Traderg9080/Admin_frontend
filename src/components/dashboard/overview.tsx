@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {Area,AreaChart,Bar,BarChart,CartesianGrid,Cell,Legend,Pie,PieChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
-import {Activity,ArrowUpRight,BookUser,BrainCircuit,Building2,ChartColumnIncreasing,Coins,Database,FileText,Layers3,RefreshCcw,Trophy,Users,UsersRound,Wallet} from 'lucide-react';
+import {Activity,ArrowUpRight,BookUser,BrainCircuit,Building2,ChartColumnIncreasing,Coins,Database,FileText,Layers3,RefreshCcw,Trophy,Users,UsersRound,Wallet,ClipboardList} from 'lucide-react';
 import {reportsService} from '@/services/api/reports.service';
 import {usersService} from '@/services/api/users.service';
 import {brokersService} from '@/services/api/brokers.service';
@@ -70,7 +70,7 @@ export function Overview(){
  const metrics=[
   ['Registered users',users?number(users.total):'—',users?`${users.items.filter(x=>x.status==='ACTIVE').length} active in loaded page`:'Users unavailable','/dashboard/users',Users,'#e8eefb'],
   ['Net revenue',reports?currency(reports.kpis.netRevenue,reports.currency):'—',`Last ${days} days`,'/dashboard/reports',Wallet,'#e8f3ec'],
-  ['Paid subscriptions',reports?number(reports.kpis.paidSubscriptions):'—','New during selected period','/dashboard/subscriptions',Layers3,'#f3edf9'],
+  ['Paid subscriptions',reports?number(reports.kpis.paidSubscriptions):'—','Currently active paid subscriptions','/dashboard/subscriptions',Layers3,'#f3edf9'],
   ['AI requests',reports?number(reports.kpis.aiRequests):'—',`Last ${days} days`,'/dashboard/ai-tools',BrainCircuit,'#edf3fa'],
   ['Credit balance',credits?number(credits.overview.totalOutstanding):'—',credits?`${credits.overview.wallets} user wallets`:'Credits unavailable','/dashboard/credits',Coins,'#fbf1df'],
   ['Pending approvals',pendingSubs===undefined&&pendingCrypto===undefined?'—':number((pendingSubs??0)+(pendingCrypto??0)),`${pendingSubs??'—'} subscriptions · ${pendingCrypto??'—'} crypto`,'/dashboard/subscriptions',Activity,'#faebea'],
@@ -118,7 +118,7 @@ export function Overview(){
     <div className="panel-card xl:col-span-3"><h3 className="panel-title">Recent activity</h3><p className="subtle mt-1">Latest subscription requests, crypto payments and sales records.</p><div className="mt-4 divide-y divide-gray-100">{activity.length?activity.map(x=><Link href={x.href} key={x.id} className="flex items-center justify-between gap-3 py-3 hover:bg-gray-50"><div className="min-w-0"><div className="truncate text-sm font-medium">{x.title}</div><div className="truncate text-xs text-gray-500">{x.detail}</div></div><span className="shrink-0 text-xs text-gray-500">{new Date(x.date).toLocaleDateString('en-GB')}</span><ArrowUpRight size={15}/></Link>):<p className="subtle py-8 text-center">No recent records.</p>}</div></div>
    </div>
    <div><h3 className="text-lg font-semibold">All connected modules</h3><p className="subtle mt-1">Quick access and current module totals.</p></div>
-   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{modules.map(([label,href,key,Icon])=><Link key={href} href={href} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-gray-400 hover:shadow-sm"><span className="rounded-lg bg-gray-100 p-2"><Icon size={19}/></span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{label}</span><span className="block truncate text-xs text-gray-500" title={summaries[key]}>{summaries[key]}</span></span><span className={`h-2 w-2 rounded-full ${key==='passports'||!data?.failed.includes(key as Key)?'bg-emerald-500':'bg-rose-400'}`}/><ArrowUpRight size={15} className="text-gray-400"/></Link>)}</div>
+   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{modules.map(([label,href,key,Icon])=><Link key={href} href={href} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-gray-400 hover:shadow-sm"><span className="rounded-lg bg-gray-100 p-2"><Icon size={19}/></span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{label}</span><span className="block truncate text-xs text-gray-500" title={summaries[key]}>{summaries[key]}</span></span><span className={`h-2 w-2 rounded-full ${key==='passports'||!data?.failed.includes(key as Key)?'bg-emerald-500':'bg-rose-400'}`}/><ArrowUpRight size={15} className="text-gray-400"/></Link>)}<Link href="/dashboard/polling" className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-gray-400 hover:shadow-sm"><span className="rounded-lg bg-gray-100 p-2"><ClipboardList size={19}/></span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">Polling &amp; Feedback</span><span className="block truncate text-xs text-gray-500">Poll responses and voter details</span></span><ArrowUpRight size={15} className="text-gray-400"/></Link></div>
    <p className="text-xs text-gray-500">Reporting metrics cover the selected period; directory totals are current. Active-user count is based on the first loaded page, and passport totals require a dedicated backend endpoint. Refresh to fetch updated information.</p>
   </>}
  </div>;

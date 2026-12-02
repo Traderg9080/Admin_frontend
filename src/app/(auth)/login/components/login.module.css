@@ -57,7 +57,7 @@
 @media (max-width:570px) {.page{padding:18px 14px 25px;overflow:auto;place-items:start center}.layout{gap:22px}.intro .eyebrow{margin-top:15px;font-size:10px}.title{font-size:29px;letter-spacing:-1px}.description{font-size:12px;line-height:1.55}.features{display:none}.card{padding:26px 22px 23px;border-radius:24px}.cardTitle{font-size:25px}.cardBrand{margin-bottom:22px}.chartPlate{display:none}.coinLeft,.coinRight,.iconForex{opacity:.35;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce) {.submit,.input{transition:none}}
 
-/* Trader World AI login — light, gold-glass overrides. Append after existing login.module.css rules. */
+/* Trader Bridge login — light, gold-glass overrides. Append after existing login.module.css rules. */
 .page {height:100dvh;min-height:0;overflow:hidden;padding:clamp(12px,2vh,24px) clamp(14px,3vw,48px);color:#202b38;background:radial-gradient(circle at 14% 18%,#fff5df 0,transparent 34%),radial-gradient(circle at 85% 68%,#e5edf7 0,transparent 36%),linear-gradient(130deg,#fdfbf8,#edf3fa 60%,#fdf6e8)}
 .page:before {background:linear-gradient(125deg,rgba(255,255,255,.64),transparent 54%,rgba(232,190,113,.14))}
 .grid {background-image:linear-gradient(rgba(176,147,95,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(176,147,95,.09) 1px,transparent 1px);opacity:.65}

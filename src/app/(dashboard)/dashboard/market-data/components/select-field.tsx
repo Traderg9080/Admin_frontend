@@ -1,8 +1,25 @@
 'use client';
-import {useState} from 'react';
-import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
-import {Activity,CalendarDays,ChartNoAxesCombined,Newspaper,Plus,RefreshCw,Pencil,Trash2,Server,TestTube2,X,Save} from 'lucide-react';
-import {toast} from 'sonner';
-import {marketDataService,type MarketConfig,type MarketKind,type MarketRecord,type MarketProvider,type MarketProviderInput,type Instrument,type NewsSource,type CalendarSource} from '@/services/api/market-data.service';
 
-export function SelectField({label,value,options,onChange}:{label:string;value:string;options:{value:string;label:string}[];onChange:(v:string)=>void}){return <label className="field">{label}<select value={value} onChange={e=>onChange(e.target.value)}><option value="">Choose...</option>{options.map(v=><option key={v.value} value={v.value}>{v.label}</option>)}</select></label>}
+type Option = { value: string; label: string };
+
+type SelectFieldProps = {
+  label: string;
+  value: string;
+  options: Option[];
+  onChange: (value: string) => void;
+  helperText?: string;
+  required?: boolean;
+};
+
+export function SelectField({ label, value, options, onChange, helperText, required = false }: SelectFieldProps) {
+  return (
+    <label className="field market-field">
+      <span className="market-field-label">{label}{required && <span className="market-required"> *</span>}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)} required={required}>
+        <option value="">Choose...</option>
+        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+      {helperText && <span className="market-field-hint">{helperText}</span>}
+    </label>
+  );
+}
