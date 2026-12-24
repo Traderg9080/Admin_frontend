@@ -10,6 +10,35 @@ export type ManualRequestStatus='PENDING'|'VERIFIED'|'APPROVED'|'REJECTED';
 export type SubscriptionRequest={id:string;userId:string;planId:string;status:ManualRequestStatus;txid:string;paymentMethod:'CRYPTO'|'BANK'|'UPI'|'OTHER';amount:number;currency:string;proofUrl:string|null;proofName:string|null;notes:string;requestedDays:number;submittedAt:string;verifiedAt:string|null;verifiedBy:string|null;approvedAt:string|null;expiresAt:string|null;activationWarning?: string | null;};
 export type UserSubscription={id:string;userId:string;planId:string;planName:string;startAt:string;expiresAt:string;status:'ACTIVE'|'EXPIRED'|'CANCELLED';source:'MANUAL'|'AUTOMATIC'};
 export type FrontendSubscriptionModule=FrontendModuleCategory;
+function mergeSubscriptionModuleCatalog(remote: FrontendSubscriptionModule[]): FrontendSubscriptionModule[] {
+  const merged = new Map<string, FrontendSubscriptionModule>();
+  for (const category of frontendModuleCatalog) {
+    merged.set(category.slug, { ...category, groups: [...category.groups], items: [...category.items] });
+  }
+  for (const incoming of remote) {
+    const existing = merged.get(incoming.slug);
+    if (!existing) {
+      merged.set(incoming.slug, { ...incoming, enabled: true });
+      continue;
+    }
+    const itemsBySlug = new Map(existing.items.map((item) => [item.slug, item] as const));
+    for (const item of incoming.items) {
+      itemsBySlug.set(item.slug, { ...(itemsBySlug.get(item.slug) ?? {}), ...item });
+    }
+    const remoteSlugs = new Set(incoming.items.map((item) => item.slug));
+    merged.set(incoming.slug, {
+      ...existing,
+      ...incoming,
+      groups: [...new Set([...existing.groups, ...incoming.groups])],
+      items: [
+        ...incoming.items.map((item) => itemsBySlug.get(item.slug)!).filter(Boolean),
+        ...existing.items.filter((item) => !remoteSlugs.has(item.slug)),
+      ],
+      enabled: true,
+    });
+  }
+  return [...merged.values()].map((category) => ({ ...category, enabled: true }));
+}
 export type SubscriptionConfig={plans:SubscriptionPlan[];modules?:FrontendSubscriptionModule[];users:SubscriptionUser[];requests:SubscriptionRequest[];subscriptions:UserSubscription[]};
 export type RequestInput=Pick<SubscriptionRequest,'userId'|'planId'|'txid'|'paymentMethod'|'amount'|'currency'|'notes'|'requestedDays'>;
 const demo=process.env.NEXT_PUBLIC_USE_MOCK_API==='true';
@@ -57,7 +86,7 @@ export const subscriptionsService={
     if(response.ok){
      const payload=await response.json() as {success?:boolean;data?:{categories?:FrontendSubscriptionModule[]}};
      if(payload.success&&Array.isArray(payload.data?.categories)){
-      return {...data,modules:payload.data.categories.map(category=>({...category,enabled:true}))};
+      return {...data,modules:mergeSubscriptionModuleCatalog(payload.data.categories)};
      }
     }
    }catch(error){console.warn('Could not refresh the user frontend module catalog; using the bundled fallback.',error);}

@@ -19,6 +19,7 @@ export const frontendModuleCatalog: FrontendModuleCategory[] = [
     { slug: "account-auditor", label: "Account Auditor", group: "ANALYSIS & RISK", description: "Review trading account conditions." },
     { slug: "risk-planner", label: "Risk Planner", group: "ANALYSIS & RISK", description: "Plan and review trading risk." },
     { slug: "pre-trade-checklist", label: "Pre-Trade Checklist", group: "ANALYSIS & RISK", description: "Pre-trade preparation checklist." },
+    { slug: "ai-signal-analysis", label: "AI Signal Analysis", group: "ANALYSIS & RISK", description: "Generate a standalone AI trade signal from selected market evidence." },
   ] },
   { slug: "markets", name: "Markets", description: "Broker and prop firm discovery plus market intelligence.", groups: ["DISCOVERY", "MARKET INTELLIGENCE"], enabled: true, items: [
     { slug: "broker-comparison", label: "Broker comparison", group: "DISCOVERY", description: "Compare brokers, fees and regulations." },

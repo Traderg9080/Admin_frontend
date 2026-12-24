@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {usePathname,useRouter} from 'next/navigation';
-import {LayoutDashboard,Users,BookUser,Building2,Trophy,BrainCircuit,ChartNoAxesCombined,LibraryBig,Coins,Layers3,Bitcoin,UsersRound,ChartColumnIncreasing,ClipboardList,PlusCircle,LifeBuoy,PanelLeftClose,PanelLeftOpen,X,LogOut} from 'lucide-react';
+import {LayoutDashboard,Users,BookUser,Building2,Trophy,BrainCircuit,ChartNoAxesCombined,LibraryBig,Coins,Layers3,Bitcoin,UsersRound,ChartColumnIncreasing,ClipboardList,PlusCircle,LifeBuoy,Target,PanelLeftClose,PanelLeftOpen,X,LogOut} from 'lucide-react';
 import {useUIStore} from '@/store/ui-store';
 import {authService} from '@/services/api/auth.service';
 import {toast} from 'sonner';
@@ -16,6 +16,8 @@ const links=[
  {href:'/dashboard/brokers',label:'Broker Management',icon:Building2},
  {href:'/dashboard/prop-firms',label:'Prop Firm Management',icon:Trophy},
  {href:'/dashboard/ai-tools',label:'AI Tool Management',icon:BrainCircuit},
+ 
+ {href:'/dashboard/ai-signal',label:'AI Signal Management',icon:Target},
  {href:'/dashboard/market-data',label:'Market Data Management',icon:ChartNoAxesCombined},
  {href:'/dashboard/knowledge-base',label:'AI Knowledge Base',icon:LibraryBig},
  {href:'/dashboard/credits',label:'Credits Management',icon:Coins},

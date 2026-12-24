@@ -6,6 +6,7 @@ export const modules:ModuleItem[]=[
 {slug:'brokers',name:'Broker Management',description:'Brokers, account types, regulations, fees and referral links.',icon:Building2,group:'Trading',records:['Broker','Region','Regulation','Account type','Status']},
 {slug:'prop-firms',name:'Prop Firm Management',description:'Prop firms, challenge plans, pricing, drawdown rules and payouts.',icon:Trophy,group:'Trading',records:['Firm','Challenge','Price','Max drawdown','Status']},
 {slug:'ai-tools',name:'AI Tool Management',description:'AI models, providers, prompts, tool configuration and usage limits.',icon:Bot,group:'AI & Data',records:['Tool','Provider','Model','Usage limit','Status']},
+{slug:'ai-signal',name:'AI Signal Management',description:'Manage the AI Signal Analysis prompt, configuration and availability.',icon:Target,group:'AI & Data',records:['Module','Prompt','Access','Updated','Status']},
 {slug:'market-data',name:'Market Data',description:'Market prices, news APIs, economic calendars and data providers.',icon:CandlestickChart,group:'AI & Data',records:['Provider','Data type','Market','Last sync','Status']},
 {slug:'knowledge-base',name:'AI Knowledge Base',description:'PDFs, documents, educational content, FAQs and AI sources.',icon:Brain,group:'AI & Data',records:['Document','Category','Source','Updated','Status']},
 {slug:'credits',name:'Credits Management',description:'AI credits, deductions, allocations, daily rewards, bonuses and refunds.',icon:Coins,group:'Finance',records:['Reference','User','Type','Credits','Date']},
