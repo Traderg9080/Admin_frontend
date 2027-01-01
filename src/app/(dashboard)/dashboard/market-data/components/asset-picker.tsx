@@ -73,7 +73,7 @@ export function AssetPicker({ label, placeholder, params, selectedLabel = '', di
         <div className="asset-picker-menu" role="listbox">
           {errorText && <div className="asset-picker-empty asset-picker-error">{errorText}</div>}
           {!errorText && query.isPending && <div className="asset-picker-empty">Loading from provider...</div>}
-          {!errorText && query.data && !query.data.items.length && <div className="asset-picker-empty">No matching assets.</div>}
+          {!errorText && query.data && !query.data.items.length && <div className="asset-picker-empty">{params?.market === 'FUTURES' ? (debounced ? 'No matching futures contract returned. Check the symbol and provider coverage.' : 'Type a contract symbol to search for futures.') : 'No matching assets.'}</div>}
           {query.data?.items.map((item) => (
             <button
               key={`${item.symbol}-${item.baseCurrency}-${item.quoteCurrency}`}

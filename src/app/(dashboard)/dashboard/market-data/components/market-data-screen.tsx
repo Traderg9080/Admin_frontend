@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -88,7 +88,7 @@ const providerPresets: Record<string, Partial<MarketProviderInput>> = {
 
 const providerPresetOptions = [
   { value: 'BINANCE', label: 'Binance Spot · Crypto · No API key' },
-  { value: 'TWELVE_DATA', label: 'Twelve Data · Forex + Crypto · API key' },
+  { value: 'TWELVE_DATA', label: 'Twelve Data · Multiple markets · API key' },
   { value: 'COINGECKO', label: 'CoinGecko Demo · Crypto · API key' },
   { value: 'FRANKFURTER', label: 'Frankfurter · FX reference rates · No API key' },
   { value: 'OANDA', label: 'OANDA Practice · Forex · API token' },
@@ -129,6 +129,8 @@ export default function MarketDataPage() {
   const [tab, setTab] = useState<Tab>('providers');
   const [editor, setEditor] = useState<Editor | null>(null);
   const [reveal, setReveal] = useState(false);
+  const pairRequest = useRef(0);
+  const [failures, setFailures] = useState<Array<{instrumentId: string; symbol: string; message: string}>>([]);
   const [assetMode, setAssetMode] = useState<'single' | 'pair'>('single');
   const [pairBase, setPairBase] = useState<AssetSearchItem | null>(null);
   const [pairQuote, setPairQuote] = useState<AssetSearchItem | null>(null);
@@ -173,7 +175,11 @@ export default function MarketDataPage() {
   });
   const sync = useMutation({
     mutationFn: marketDataService.sync,
-    onSuccess: async (result) => { toast[result.success ? 'success' : 'error'](result.message); await refresh(); },
+    onSuccess: async (result, kind) => {
+      if (kind === 'prices') setFailures((result.results ?? []).filter(row => row.ok === false));
+      toast[result.success ? 'success' : 'error'](result.message);
+      await refresh();
+    },
     onError: (error) => toast.error(marketDataService.errorMessage(error))
   });
 
@@ -182,7 +188,7 @@ export default function MarketDataPage() {
   const rows = tab === 'providers' ? providers : tab === 'instruments' ? config?.instruments || [] : tab === 'news-sources' ? config?.newsSources || [] : config?.calendarSources || [];
   const filtered = useMemo(() => rows.filter((row) => Object.values(row).some((value) => typeof value === 'string' && value.toLowerCase().includes(search.toLowerCase()))), [rows, search]);
 
-  const edit = (kind: Tab, value: MarketRecord | MarketProviderInput) => { setReveal(false); setAssetMode('single'); setPairBase(null); setPairQuote(null); setEditor({ kind, value: { ...value } as MarketRecord }); };
+  const edit = (kind: Tab, value: MarketRecord | MarketProviderInput) => { pairRequest.current++; setResolvingPair(false); setReveal(false); setAssetMode('single'); setPairBase(null); setPairQuote(null); setEditor({ kind, value: { ...value } as MarketRecord }); };
   const change = (update: Record<string, unknown>) => setEditor((old) => old ? { ...old, value: { ...old.value, ...update } as MarketRecord } : null);
   const toggle = (kind: Tab, value: MarketRecord) => save.mutate({ kind, value: { ...value, enabled: !value.enabled } as MarketRecord });
 
@@ -196,19 +202,22 @@ export default function MarketDataPage() {
   });
 
   const resolvePair = async (base: AssetSearchItem, quote: AssetSearchItem, providerId: string, market: Instrument['market']) => {
+    const request = ++pairRequest.current;
     setResolvingPair(true);
     try {
-      applyAsset(await marketDataService.resolvePair({ providerId, market, base: base.symbol, quote: quote.symbol }));
+      const pair = await marketDataService.resolvePair({ providerId, market, base: base.symbol, quote: quote.symbol });
+      if (request === pairRequest.current) applyAsset(pair);
     } catch (error) {
-      toast.error(marketDataService.errorMessage(error));
+      if (request === pairRequest.current) toast.error(marketDataService.errorMessage(error));
     } finally {
-      setResolvingPair(false);
+      if (request === pairRequest.current) setResolvingPair(false);
     }
   };
 
   const submit = () => {
     if (!editor) return;
     const value = editor.value;
+    if (editor.kind === 'instruments' && !(value as Instrument).symbol) { toast.error('Choose a listed instrument and provider first.'); return; }
     const name = ('name' in value ? value.name : '').trim();
     if (!name) { toast.error('Name is required'); return; }
 
@@ -220,8 +229,11 @@ export default function MarketDataPage() {
     }
     if (editor.kind === 'instruments') {
       const instrument = value as Instrument;
+      if (config?.instruments.some(row => row.id !== instrument.id && row.market === instrument.market && row.symbol.toUpperCase() === instrument.symbol.trim().toUpperCase())) {
+        toast.error('This instrument already exists. Edit its current entry.'); return;
+      }
       if (!instrument.symbol.trim() || !instrument.providerId) { toast.error('Symbol and price provider are required'); return; }
-      if (!/^[A-Za-z0-9._:^\/-]+$/.test(instrument.symbol.trim())) { toast.error('Symbol must be a market code like BTC, USDT, EUR/USD or AAPL (no spaces). Pick it from the search list.'); return; }
+      if (!/^[A-Za-z0-9._:^\/=-]+$/.test(instrument.symbol.trim())) { toast.error('Symbol must be a market code like BTC, USDT, EUR/USD or AAPL (no spaces). Pick it from the search list.'); return; }
     }
     if (editor.kind === 'news-sources' && !(value as NewsSource).providerId) { toast.error('Select a news provider'); return; }
     if (editor.kind === 'calendar-sources' && !(value as CalendarSource).providerId) { toast.error('Select a calendar provider'); return; }
@@ -235,7 +247,7 @@ export default function MarketDataPage() {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 className="text-xl font-semibold">Market Data Management</h2>
-        <p className="subtle mt-2">Configure Forex, cryptocurrency, market-price, financial-news and economic-calendar providers.</p>
+        <p className="subtle mt-2">Manage Forex, Crypto, Stocks, Indices, Commodities, Futures, news and economic calendars.</p>
       </div>
       <button className="btn" onClick={() => void refresh()}><RefreshCw size={14}/> Refresh</button>
     </div>
@@ -247,7 +259,7 @@ export default function MarketDataPage() {
 
     {overview && <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
       {[
-        ['Enabled providers', overview.providersOnline],
+        ['Enabled providers', providers.filter(p => p.enabled).length],
         ['Enabled instruments', overview.instrumentsTracked],
         ['Active news sources', overview.newsSourcesActive],
         ['Active calendars', overview.calendarSourcesActive]
@@ -266,6 +278,10 @@ export default function MarketDataPage() {
           {tab !== 'providers' && <button className="btn" disabled={sync.isPending} onClick={() => sync.mutate(tab === 'instruments' ? 'prices' : tab === 'news-sources' ? 'news' : 'calendar')}><RefreshCw size={14}/> Sync now</button>}
         </div>
       </div>
+      {tab === 'instruments' && failures.length > 0 && <div role="alert" className="mb-4 rounded-xl border border-red-300 p-3 text-sm">
+        <strong>Last manual sync · {failures.length} failed</strong>
+        {failures.map(row => <p key={row.instrumentId} className="mt-1 break-words"><b>{row.symbol}</b> · {row.message}</p>)}
+      </div>}
       <div className="mb-4"><input className="w-full max-w-sm border rounded-xl p-3 text-xs" value={search} placeholder="Search entries..." onChange={(event) => setSearch(event.target.value)}/></div>
       <div className="space-y-3">
         {filtered.map((row) => <div key={row.id} className="rounded-xl border p-4 flex flex-wrap items-center gap-3">
@@ -281,7 +297,7 @@ export default function MarketDataPage() {
                     ? `${(row as NewsSource).category} · ${(row as NewsSource).language} · Fetched: ${date((row as NewsSource).lastFetchedAt)}`
                     : `${(row as CalendarSource).countries.join(', ') || 'All countries'} · Fetched: ${date((row as CalendarSource).lastFetchedAt)}`}
             </p>
-            {tab === 'providers' && (row as MarketProvider).lastError && <p className="text-xs text-red-600 mt-1">Last test: {(row as MarketProvider).lastError}</p>}
+            {tab === 'providers' && (row as MarketProvider).lastError && <p className="text-xs text-red-600 mt-1">Last provider error: {(row as MarketProvider).lastError}</p>}
             {tab === 'providers' && (row as MarketProvider).lastSyncAt && <p className="text-xs text-gray-400 mt-1">Last provider sync: {date((row as MarketProvider).lastSyncAt)}</p>}
           </div>
           <Switch enabled={row.enabled} disabled={save.isPending} label={row.name} onClick={() => toggle(tab, row)}/>
@@ -373,33 +389,51 @@ export default function MarketDataPage() {
             {editor.kind === 'instruments' && (() => {
               const value = editor.value as Instrument;
               const isNew = !value.id;
-              const priceProviders = providerOptions.filter((item) => ['PRICES', 'MULTI'].includes(providers.find((provider) => provider.id === item.value)?.category || ''));
+              const priceProviders = providers.filter(p => {
+                const vendor = p.vendor.toLowerCase().replace(/[^a-z0-9]/g, '');
+                return ['PRICES','MULTI'].includes(p.category) && (vendor.includes('twelvedata') || (value.market === 'CRYPTO' && vendor.includes('binance')));
+              }).map(p => ({value:p.id, label:p.name + (p.enabled ? '' : ' (disabled)')}));
+              const selectedProvider = providers.find(p => p.id === value.providerId);
+              const reference = selectedProvider?.vendor.toLowerCase().includes('binance') ? 'USDT' : 'USD';
               const canPair = pairMarkets.includes(value.market);
               const mode = canPair ? assetMode : 'single';
               const ready = Boolean(value.providerId && value.market);
-              const resetPair = () => { setPairBase(null); setPairQuote(null); };
+              const commodity = value.market === 'COMMODITIES';
+              const resetPair = () => {
+                pairRequest.current++;
+                setResolvingPair(false);
+                setPairBase(null);
+                setPairQuote(null);
+              };
+              const switchMode = (next: 'single' | 'pair') => {
+                if (mode === next) return;
+                resetPair();
+                setAssetMode(next);
+                change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' });
+              };
               return <>
                 <div className="market-form-section-heading"><span className="market-form-step">01</span><div><h4>Instrument details</h4><p>Pick the market and provider, then search a real asset from the provider.</p></div></div>
                 <div className="market-form-grid">
-                  <SelectField label="Asset market" value={value.market} options={markets.map((item) => ({ value: item, label: item }))} onChange={(market) => { change({ market, symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); resetPair(); }}/>
-                  <SelectField label="Price data provider" value={value.providerId} options={priceProviders} onChange={(providerId) => { change({ providerId, symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); resetPair(); }} required/>
+                  <SelectField label="Asset market" value={value.market} options={markets.map((item) => ({ value: item, label: item }))} onChange={(market) => { setAssetMode('single'); change({ market, providerId: '', symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); resetPair(); }}/>
+                  <SelectField label="Price data provider" value={value.providerId} options={priceProviders} helperText={!priceProviders.length ? 'Configure a compatible price provider in Data Providers first.' : selectedProvider && !selectedProvider.enabled ? 'This provider is disabled. Enable it before syncing.' : undefined} onChange={(providerId) => { change({ providerId, symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); resetPair(); }} required/>
                 </div>
 
-                {isNew && <div className="market-form-span asset-mode-tabs" role="tablist" aria-label="Instrument type">
-                  <button type="button" role="tab" aria-selected={mode === 'single'} className={`asset-mode-tab ${mode === 'single' ? 'active' : ''}`} onClick={() => setAssetMode('single')}>Single</button>
-                  <button type="button" role="tab" aria-selected={mode === 'pair'} disabled={!canPair} title={canPair ? '' : 'Pairs are available for Forex and Crypto only'} className={`asset-mode-tab ${mode === 'pair' ? 'active' : ''}`} onClick={() => setAssetMode('pair')}>Pair</button>
+                {isNew && canPair && <div className="market-form-span asset-mode-tabs" role="tablist" aria-label="Instrument type">
+                  <button type="button" role="tab" aria-selected={mode === 'single'} className={`asset-mode-tab ${mode === 'single' ? 'active' : ''}`} onClick={() => switchMode('single')}>Single</button>
+                  <button type="button" role="tab" aria-selected={mode === 'pair'} disabled={!canPair} title={canPair ? '' : 'Pairs are available for Forex and Crypto only'} className={`asset-mode-tab ${mode === 'pair' ? 'active' : ''}`} onClick={() => switchMode('pair')}>Pair</button>
                 </div>}
 
-                {isNew && mode === 'single' && <div className="market-form-span">
+                {(isNew || commodity) && mode === 'single' && <div className="market-form-span">
                   <AssetPicker
-                    label="Search asset"
-                    placeholder={value.market === 'STOCKS' ? 'Search e.g. AAPL' : value.market === 'FOREX' ? 'Search e.g. EUR' : 'Search e.g. BTC or USDT'}
+                    key={value.market + value.providerId}
+                    label={commodity ? 'Search commodity and currency' : 'Search asset'}
+                    placeholder={commodity ? 'Search Gold Gram, GAU or GAU/USD' : value.market === 'STOCKS' ? 'Search e.g. AAPL' : value.market === 'INDICES' ? 'Search index name or symbol' : value.market === 'FUTURES' ? 'Search a listed contract' : value.market === 'FOREX' ? 'Search e.g. EUR' : 'Search e.g. BTC or USDT'}
                     params={ready ? { providerId: value.providerId, market: value.market, mode: 'single' } : null}
                     disabledReason="Choose a market and provider first"
                     selectedLabel={value.symbol ? `${value.symbol} · ${value.name}` : ''}
                     onSelect={applyAsset}
                     onClear={() => change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' })}
-                    helperText="Live list from the selected provider. Shows single assets only; use the Pair tab for BASE/QUOTE."
+                    helperText={commodity ? 'Choose one full provider symbol. GAU/USD means Gold Gram priced in USD. No second entry is needed.' : canPair ? 'Single prices use ' + reference + '. Choose Pair for a different quote.' : 'Choose a listed symbol.'}
                   />
                 </div>}
 
@@ -410,8 +444,8 @@ export default function MarketDataPage() {
                     params={ready ? { providerId: value.providerId, market: value.market, mode: 'base' } : null}
                     disabledReason="Choose a market and provider first"
                     selectedLabel={pairBase ? `${pairBase.symbol} · ${pairBase.name}` : ''}
-                    onSelect={(item) => { setPairBase(item); setPairQuote(null); change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); }}
-                    onClear={() => { setPairBase(null); setPairQuote(null); }}
+                    onSelect={(item) => { resetPair(); setPairBase(item); setPairQuote(null); change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); }}
+                    onClear={() => { resetPair(); change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); }}
                   />
                   <AssetPicker
                     label="Quote asset"
@@ -419,8 +453,8 @@ export default function MarketDataPage() {
                     params={ready && pairBase ? { providerId: value.providerId, market: value.market, mode: 'quote', base: pairBase.symbol } : null}
                     disabledReason="Select the base asset first"
                     selectedLabel={pairQuote ? `${pairQuote.symbol} · ${pairQuote.name}` : ''}
-                    onSelect={(item) => { setPairQuote(item); if (pairBase) void resolvePair(pairBase, item, value.providerId, value.market); }}
-                    onClear={() => setPairQuote(null)}
+                    onSelect={(item) => { change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); setPairQuote(item); if (pairBase) void resolvePair(pairBase, item, value.providerId, value.market); }}
+                    onClear={() => { pairRequest.current++; setResolvingPair(false); setPairQuote(null); change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' }); }}
                     helperText="Only quotes this provider actually lists for the chosen base."
                   />
                 </div>}
@@ -428,10 +462,10 @@ export default function MarketDataPage() {
                 {isNew && (value.symbol ? <div className="market-form-span asset-selected-chip"><strong>{value.symbol}</strong><span>{value.name}</span></div> : resolvingPair ? <p className="market-inline-note market-form-span">Resolving pair...</p> : null)}
 
                 <div className="market-form-grid">
-                  <Field label="Market symbol" value={value.symbol} onChange={(symbol) => change({ symbol })} placeholder="EUR/USD or BTC/USDT" required/>
+                  <Field label="Market symbol" disabled={isNew || commodity} value={value.symbol} onChange={(symbol) => change({ symbol })} placeholder="EUR/USD or BTC/USDT" required/>
                   <Field label="Instrument name" value={value.name} onChange={(name) => change({ name })} placeholder="Euro / US Dollar" required/>
-                  <Field label="Base currency / asset" value={value.baseCurrency} onChange={(baseCurrency) => change({ baseCurrency })} placeholder="EUR or BTC"/>
-                  <Field label="Quote currency" value={value.quoteCurrency} onChange={(quoteCurrency) => change({ quoteCurrency })} placeholder="USD or USDT"/>
+                  <Field label="Base currency / asset" disabled={isNew || commodity} value={value.baseCurrency} onChange={(baseCurrency) => change({ baseCurrency })} placeholder="EUR or BTC"/>
+                  <Field label="Quote currency" disabled={isNew || commodity} value={value.quoteCurrency} onChange={(quoteCurrency) => change({ quoteCurrency })} placeholder="USD or USDT"/>
                   <Field label="Price decimals" type="number" min={0} max={12} step={1} value={value.priceDecimals} onChange={(input) => change({ priceDecimals: Number(input) })}/>
                   <Field label="Refresh seconds" type="number" min={1} max={86400} step={1} value={value.refreshSeconds} onChange={(input) => change({ refreshSeconds: Number(input) })}/>
                 </div>

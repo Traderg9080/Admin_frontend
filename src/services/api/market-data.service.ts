@@ -149,6 +149,7 @@ export const marketDataService = {
     instrumentsProcessed?: number;
     instrumentsUpdated?: number;
     instrumentsFailed?: number;
+    results?: Array<{ instrumentId: string; symbol: string; ok: boolean; message: string }>;
     sourcesProcessed?: number;
     articlesFetched?: number;
     articlesStored?: number;
@@ -162,6 +163,7 @@ export const marketDataService = {
       instrumentsProcessed?: number;
       instrumentsUpdated?: number;
       instrumentsFailed?: number;
+    results?: Array<{ instrumentId: string; symbol: string; ok: boolean; message: string }>;
       sourcesProcessed?: number;
       articlesFetched?: number;
       articlesStored?: number;
