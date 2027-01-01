@@ -44,6 +44,14 @@ const providerPresets: Record<string, Partial<MarketProviderInput>> = {
     baseUrl: 'https://data-api.binance.vision', enabled: false,
     rateLimitPerMinute: 600, refreshSeconds: 5, priority: 1, apiKey: ''
   },
+  GOLD_API: {
+    name:'Gold API', vendor:'GOLD_API', category:'PRICES',baseUrl:'https://api.gold-api.com',
+    enabled:false,rateLimitPerMinute:6,refreshSeconds:60,priority:2,apiKey:''
+  },
+  EIA_DAILY: {
+    name:'EIA Daily', vendor:'EIA_DAILY',category:'PRICES',baseUrl:'https://api.eia.gov',
+    enabled:false,rateLimitPerMinute:5,refreshSeconds:3600,priority:2,apiKey:''
+  },
   TWELVE_DATA: {
     name: 'Twelve Data', vendor: 'TWELVE_DATA', category: 'PRICES',
     baseUrl: 'https://api.twelvedata.com', enabled: false,
@@ -88,6 +96,8 @@ const providerPresets: Record<string, Partial<MarketProviderInput>> = {
 
 const providerPresetOptions = [
   { value: 'BINANCE', label: 'Binance Spot · Crypto · No API key' },
+  { value: 'GOLD_API', label: 'Gold API · Gold & Silver · No key' },
+  { value: 'EIA_DAILY', label: 'EIA Daily · Oil & gas · Free key' },
   { value: 'TWELVE_DATA', label: 'Twelve Data · Multiple markets · API key' },
   { value: 'COINGECKO', label: 'CoinGecko Demo · Crypto · API key' },
   { value: 'FRANKFURTER', label: 'Frankfurter · FX reference rates · No API key' },
@@ -280,7 +290,19 @@ export default function MarketDataPage() {
       </div>
       {tab === 'instruments' && failures.length > 0 && <div role="alert" className="mb-4 rounded-xl border border-red-300 p-3 text-sm">
         <strong>Last manual sync · {failures.length} failed</strong>
-        {failures.map(row => <p key={row.instrumentId} className="mt-1 break-words"><b>{row.symbol}</b> · {row.message}</p>)}
+        {failures.map(row => {
+          const instrument=config?.instruments.find(i=>i.id===row.instrumentId);
+          const metal=['XAU/USD','XAG/USD'].includes(row.symbol);
+          const energy=['WTI/USD','BRENT/USD','NG/USD'].includes(row.symbol);
+          const denied=instrument?.market==='COMMODITIES' && /not available with your plan|not included in your plan/i.test(row.message);
+          const alternative=providers.find(p=>p.enabled && p.category==='PRICES' && p.vendor===(metal?'GOLD_API':'EIA_DAILY'));
+          return <div key={row.instrumentId} className="mt-2 break-words">
+            <b>{row.symbol}</b> · {denied?'Twelve Data plan does not include this instrument.':row.message.replaceAll('**','')}
+            {denied && (metal||energy) && (alternative && instrument ?
+              <button type="button" className="btn ml-2" onClick={()=>edit('instruments',{...instrument,providerId:alternative.id,symbol:'',name:'',baseCurrency:'',quoteCurrency:''})}>Choose {metal?'Gold API':'EIA daily'} symbol</button>
+              : <button type="button" className="btn ml-2" onClick={()=>edit('providers',{...blank('providers'),...providerPresets[metal?'GOLD_API':'EIA_DAILY']} as MarketProviderInput)}>Set up {metal?'Gold API':'EIA daily'}</button>)}
+          </div>;
+        })}
       </div>}
       <div className="mb-4"><input className="w-full max-w-sm border rounded-xl p-3 text-xs" value={search} placeholder="Search entries..." onChange={(event) => setSearch(event.target.value)}/></div>
       <div className="space-y-3">
@@ -346,12 +368,14 @@ export default function MarketDataPage() {
                 <div className="market-form-grid">
                   <Field label="Provider name" value={value.name} onChange={(name) => change({ name })} placeholder="e.g. Binance Spot" required/>
                   <Field label="Vendor code" value={value.vendor} onChange={(vendor) => change({ vendor })} placeholder="BINANCE, TWELVE_DATA" required helperText="Used by the backend to select the provider test adapter."/>
-                  <SelectField label="Feed category" value={value.category} options={providerCategories.map((item) => ({ value: item, label: item === 'PRICES' ? 'Prices (Forex / Crypto)' : item }))} onChange={(category) => change({ category })} helperText="Choose the data service this provider supplies."/>
+                  <SelectField label="Feed category" value={value.category} options={providerCategories.map((item) => ({ value: item, label: item === 'PRICES' ? 'Market prices' : item }))} onChange={(category) => change({ category })} helperText="Choose the data service this provider supplies."/>
                   <div className="market-form-span">
                     <Field label="REST API base URL" value={value.baseUrl} onChange={(baseUrl) => change({ baseUrl })} placeholder="https://api.example.com" type="url" required helperText="Enter the base URL only. Do not include an API key, query string or secret."/>
                   </div>
                 </div>
 
+                {value.vendor === 'GOLD_API' && <p className="market-inline-note market-form-span">Leave the key blank. Enabling Gold API also enables automatic fallback for XAU/USD and XAG/USD when Twelve Data rejects plan access. USD per troy ounce.</p>}
+                {value.vendor === 'EIA_DAILY' && <p className="market-inline-note market-form-span">Daily reference prices only. <a className="underline" href="https://www.eia.gov/opendata/v1/register.php" target="_blank" rel="noreferrer">Register for a free EIA API key</a> and paste it below.</p>}
                 <div className="market-form-section-heading market-form-section-spaced">
                   <span className="market-form-step">02</span>
                   <div><h4>Authentication</h4><p>Credentials are write-only and encrypted by the backend.</p></div>
@@ -391,7 +415,7 @@ export default function MarketDataPage() {
               const isNew = !value.id;
               const priceProviders = providers.filter(p => {
                 const vendor = p.vendor.toLowerCase().replace(/[^a-z0-9]/g, '');
-                return ['PRICES','MULTI'].includes(p.category) && (vendor.includes('twelvedata') || (value.market === 'CRYPTO' && vendor.includes('binance')));
+                return ['PRICES','MULTI'].includes(p.category) && (vendor.includes('twelvedata') || (value.market === 'COMMODITIES' && ['goldapi','eiadaily'].includes(vendor)) || (value.market === 'CRYPTO' && vendor.includes('binance')));
               }).map(p => ({value:p.id, label:p.name + (p.enabled ? '' : ' (disabled)')}));
               const selectedProvider = providers.find(p => p.id === value.providerId);
               const reference = selectedProvider?.vendor.toLowerCase().includes('binance') ? 'USDT' : 'USD';
@@ -427,13 +451,13 @@ export default function MarketDataPage() {
                   <AssetPicker
                     key={value.market + value.providerId}
                     label={commodity ? 'Search commodity and currency' : 'Search asset'}
-                    placeholder={commodity ? 'Search Gold Gram, GAU or GAU/USD' : value.market === 'STOCKS' ? 'Search e.g. AAPL' : value.market === 'INDICES' ? 'Search index name or symbol' : value.market === 'FUTURES' ? 'Search a listed contract' : value.market === 'FOREX' ? 'Search e.g. EUR' : 'Search e.g. BTC or USDT'}
+                    placeholder={selectedProvider?.vendor==='EIA_DAILY'?'Search WTI, Brent or Natural Gas':selectedProvider?.vendor==='GOLD_API'?'Search Gold, Silver, XAU or XAG':commodity ? 'Search Gold Gram, GAU or GAU/USD' : value.market === 'STOCKS' ? 'Search e.g. AAPL' : value.market === 'INDICES' ? 'Search index name or symbol' : value.market === 'FUTURES' ? 'Search a listed contract' : value.market === 'FOREX' ? 'Search e.g. EUR' : 'Search e.g. BTC or USDT'}
                     params={ready ? { providerId: value.providerId, market: value.market, mode: 'single' } : null}
                     disabledReason="Choose a market and provider first"
                     selectedLabel={value.symbol ? `${value.symbol} · ${value.name}` : ''}
                     onSelect={applyAsset}
                     onClear={() => change({ symbol: '', name: '', baseCurrency: '', quoteCurrency: '' })}
-                    helperText={commodity ? 'Choose one full provider symbol. GAU/USD means Gold Gram priced in USD. No second entry is needed.' : canPair ? 'Single prices use ' + reference + '. Choose Pair for a different quote.' : 'Choose a listed symbol.'}
+                    helperText={selectedProvider?.vendor==='EIA_DAILY'?'Daily spot prices only. The date is the EIA observation date, not a live quote.':selectedProvider?.vendor==='GOLD_API'?'Gold and silver in USD per troy ounce.':commodity ? 'Choose one full provider symbol. GAU/USD means Gold Gram priced in USD. No second entry is needed.' : canPair ? 'Single prices use ' + reference + '. Choose Pair for a different quote.' : 'Choose a listed symbol.'}
                   />
                 </div>}
 
